@@ -1,0 +1,228 @@
+<form id="tripForm" action="/generate" method="POST"></form>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VoyageAI | Smart Travel Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Voyage<span>AI.</span></div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#planner">Plan a Trip</a>
+            <a href="#destinations">Destinations</a>
+            <a href="#features">Features</a>
+        </div>
+
+        <a href="#planner" class="nav-button">Start Planning ↗</a>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">✦ YOUR JOURNEY, REIMAGINED</span>
+
+            <h1>
+                Explore the world.<br>
+                <span>We'll plan the rest.</span>
+            </h1>
+
+            <p>
+                Discover destinations, create personalized itineraries
+                and plan unforgettable journeys with intelligent travel planning.
+            </p>
+
+            <a href="#planner" class="primary-button">
+                Plan My Journey →
+            </a>
+
+            <div class="hero-note">
+                ✈ Smart planning &nbsp; • &nbsp; 🌍 Any destination
+            </div>
+
+        </div>
+
+        <div class="hero-image">
+            <div class="image-overlay">
+                <span>YOUR NEXT ADVENTURE</span>
+                <h2>Somewhere beautiful.</h2>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Planner Section -->
+    <section class="planner-section" id="planner">
+
+        <div class="section-heading">
+            <span class="eyebrow">✦ LET'S PLAN SOMETHING AMAZING</span>
+            <h2>Where do you want to go?</h2>
+            <p>Tell us a little about your dream trip.</p>
+        </div>
+
+        <div class="planner-card">
+
+            <form id="tripForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text"
+                               id="destination"
+                               placeholder="e.g. Goa, Manali, Paris"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Total Budget (₹)</label>
+                       <input type="text"
+                            id="budget"
+                            placeholder="e.g. 15000"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            maxlength="8"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Trip Duration</label>
+                        <input type="text"
+                            id="days"
+                            placeholder="Number of days"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            maxlength="2"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Travel Style</label>
+                        <select id="travelStyle" required>
+                            <option value="">Select your interest</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Nature">Nature</option>
+                            <option value="Beaches">Beaches</option>
+                            <option value="History">History & Culture</option>
+                            <option value="Food">Food & Shopping</option>
+                            <option value="Relaxation">Relaxation</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="plan-button">
+                    ✨ Generate My Travel Plan
+                </button>
+
+                <p class="form-note">
+                    Your next adventure is just a few details away.
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- Destinations Section -->
+    <section class="destinations-section" id="destinations">
+
+        <div class="section-heading">
+            <span class="eyebrow">✦ FIND YOUR INSPIRATION</span>
+            <h2>Popular destinations</h2>
+            <p>Some places worth adding to your travel list.</p>
+        </div>
+
+        <div class="destination-grid">
+
+            <div class="destination-card goa">
+                <div>
+                    <span>INDIA</span>
+                    <h3>Goa</h3>
+                </div>
+            </div>
+
+            <div class="destination-card manali">
+                <div>
+                    <span>INDIA</span>
+                    <h3>Manali</h3>
+                </div>
+            </div>
+
+            <div class="destination-card paris">
+                <div>
+                    <span>FRANCE</span>
+                    <h3>Paris</h3>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+
+        <div class="section-heading">
+            <span class="eyebrow">✦ TRAVEL SMARTER</span>
+            <h2>Everything you need to explore</h2>
+        </div>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI-Powered Planning</h3>
+                <p>Get personalized trip itineraries based on your preferences.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Smart Budgeting</h3>
+                <p>Plan your journey according to your available budget.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📍</div>
+                <h3>Explore Places</h3>
+                <p>Discover interesting places and attractions at your destination.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+        <div class="logo">Voyage<span>AI.</span></div>
+        <p>Discover more. Travel better. ✈</p>
+        <p class="copyright">© 2026 VoyageAI. Built for curious travellers.</p>
+    </footer>
+
+</body>
+</html>
