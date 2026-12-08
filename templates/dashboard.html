@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoyageAI | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo">Voyage<span>AI.</span></div>
+        <p class="side-label">MAIN MENU</p>
+
+        <nav>
+            <a href="/dashboard" class="active">⌂ &nbsp; Overview</a>
+            <a href="#planner">✈ &nbsp; Plan a Trip</a>
+            <a href="#features">✦ &nbsp; AI & ML Hub</a>
+            <a href="#features">₹ &nbsp; Smart Budget</a>
+            <a href="#features">▤ &nbsp; My Itinerary</a>
+            <a href="#features">⌕ &nbsp; Explore Places</a>
+            <a href="#features">♡ &nbsp; My Trips</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>YOUR JOURNEY,</p>
+            <p>INTELLIGENTLY PLANNED.</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">YOUR PERSONAL TRAVEL SPACE</p>
+                <h1>Welcome to your Dashboard!</h1>
+                <p class="subtitle">Where would you like to explore next?</p>
+            </div>
+            <div class="profile">✈</div>
+        </header>
+
+        <section class="hero-card">
+            <div>
+                <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+                <h2>Explore more.<br>Worry less.</h2>
+                <p>Let AI help you create a journey that fits your interests and budget.</p>
+                <a href="/#planner" class="primary-btn">Start Planning →</a>
+            </div>
+            <div class="hero-icon">🌍</div>
+        </section>
+
+        <section id="features">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DISCOVER WHAT YOU CAN DO</p>
+                    <h2>Your Travel Toolkit</h2>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+
+                <a href="/#planner" class="feature-card">
+                    <span>✈️</span>
+                    <h3>Personalized Trip Planner</h3>
+                    <p>Create trips based on your destination, budget and interests.</p>
+                    <b>Explore →</b>
+                </a>
+
+                <a href="/recommendations" class="feature-card">
+                    <span>🧠</span>
+                    <h3>ML Recommendations</h3>
+                    <p>Discover places matched to your travel preferences.</p>
+                    <b>Explore →</b>
+                </a>
+
+                <a href="#" class="feature-card">
+                    <span>🌄</span>
+                    <h3>Alternative Destinations</h3>
+                    <p>Find similar destinations when your selected place isn't available.</p>
+                    <b>Explore →</b>
+                </a>
+
+                <a href="#" class="feature-card">
+                    <span>💰</span>
+                    <h3>Smart Budget Recovery</h3>
+                    <p>Find ways to make your travel plan fit your budget.</p>
+                    <b>Explore →</b>
+                </a>
+
+                <a href="#" class="feature-card">
+                    <span>🗺️</span>
+                    <h3>Dynamic Itinerary</h3>
+                    <p>Adjust your trip whenever your plans change.</p>
+                    <b>Explore →</b>
+                </a>
+
+                <a href="#" class="feature-card">
+                    <span>🎒</span>
+                    <h3>Smart Packing Assistant</h3>
+                    <p>Prepare a packing checklist for your destination and activities.</p>
+                    <b>Explore →</b>
+                </a>
+
+            </div>
+        </section>
+
+        <section id="planner" class="bottom-card">
+            <div>
+                <p class="eyebrow">READY FOR YOUR NEXT TRIP?</p>
+                <h2>Your next journey is one click away.</h2>
+            </div>
+            <a href="/#planner" class="secondary-btn">Go to Trip Planner →</a>
+        </section>
+
+        <footer>© 2026 VoyageAI · Travel smarter, explore further.</footer>
+
+    </main>
+</div>
+
+</body>
+</html>
