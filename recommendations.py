@@ -1,5 +1,6 @@
 
 from destinations import destinations
+from external_places import find_external_places
 
 
 def get_recommendations(destination, travel_style):
@@ -7,17 +8,27 @@ def get_recommendations(destination, travel_style):
     destination = destination.strip().lower()
     travel_style = travel_style.strip().lower()
 
-    # Check whether destination exists
+    # Step 1: Check local database
     places = destinations.get(destination)
 
-    if not places:
-        return {
-            "status": "not_found",
-            "message": "Destination is not available in our local database.",
-            "recommendations": []
-        }
+    source = "Local Database"
 
-    # Calculate matching score
+    # Step 2: If destination is not found, use external data
+    if not places:
+
+        external_result = find_external_places(destination)
+
+        if external_result["status"] != "success":
+            return {
+                "status": external_result["status"],
+                "message": "Could not find tourist places for this destination.",
+                "recommendations": []
+            }
+
+        places = external_result["recommendations"]
+        source = external_result.get("source", "External Data")
+
+    # Step 3: Calculate recommendation scores
     results = []
 
     for place in places:
@@ -34,11 +45,12 @@ def get_recommendations(destination, travel_style):
             "score": score
         })
 
-    # Sort places by matching score
+    # Step 4: Sort by matching score
     results.sort(key=lambda x: x["score"], reverse=True)
 
     return {
         "status": "success",
         "message": "Personalized recommendations generated successfully.",
+        "source": source,
         "recommendations": results
     }

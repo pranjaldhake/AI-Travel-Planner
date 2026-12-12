@@ -1,0 +1,198 @@
+
+import json
+import sqlite3
+from urllib.request import Request, urlopen
+from urllib.parse import urlencode
+
+CACHE_DB = "osm_cache.db"
+
+USER_AGENT = (
+    "VoyageAI/1.0 "
+    "(https://github.com/pranjaldhake/AI-Travel-Planner)"
+)
+
+
+def get_cached_places(destination):
+
+    with sqlite3.connect(CACHE_DB) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS place_cache (
+                destination TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            )
+        """)
+
+        row = conn.execute(
+            "SELECT data FROM place_cache WHERE destination = ?",
+            (destination.lower(),)
+        ).fetchone()
+
+    if row:
+        return json.loads(row[0])
+
+    return None
+
+
+def save_cached_places(destination, data):
+
+    with sqlite3.connect(CACHE_DB) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS place_cache (
+                destination TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            )
+        """)
+
+        conn.execute("""
+            INSERT OR REPLACE INTO place_cache
+            (destination, data)
+            VALUES (?, ?)
+        """, (destination.lower(), json.dumps(data)))
+
+
+def get_category(tags):
+
+    if tags.get("natural") == "waterfall":
+        return "Nature"
+
+    if tags.get("natural") == "beach":
+        return "Beaches"
+
+    if tags.get("tourism") == "viewpoint":
+        return "Nature"
+
+    if tags.get("historic") or tags.get("tourism") == "museum":
+        return "History"
+
+    if tags.get("sport") or tags.get("leisure") == "sports_centre":
+        return "Adventure"
+
+    return "Attraction"
+
+
+def find_external_places(destination):
+
+    destination = destination.strip()
+
+    if not destination:
+        return {"status": "error", "recommendations": []}
+
+    # Check local cache first
+    cached = get_cached_places(destination)
+
+    if cached is not None:
+        return cached
+
+    try:
+        # Step 1: Find destination coordinates
+        params = urlencode({
+            "q": destination,
+            "format": "jsonv2",
+            "limit": 1
+        })
+
+        geocode_url = (
+            "https://nominatim.openstreetmap.org/search?"
+            + params
+        )
+
+        request = Request(
+            geocode_url,
+            headers={"User-Agent": USER_AGENT}
+        )
+
+        with urlopen(request, timeout=15) as response:
+            locations = json.loads(response.read().decode())
+
+        if not locations:
+            return {
+                "status": "not_found",
+                "recommendations": []
+            }
+
+        latitude = float(locations[0]["lat"])
+        longitude = float(locations[0]["lon"])
+
+        # Step 2: Search nearby tourist places
+        query = f"""
+        [out:json][timeout:15];
+        (
+          node(around:5000,{latitude},{longitude})
+            ["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];
+
+          way(around:5000,{latitude},{longitude})
+            ["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];
+
+          node(around:5000,{latitude},{longitude})
+            ["natural"~"waterfall|beach"];
+
+          way(around:5000,{latitude},{longitude})
+            ["natural"~"waterfall|beach"];
+
+          node(around:5000,{latitude},{longitude})
+            ["historic"];
+
+          way(around:5000,{latitude},{longitude})
+            ["historic"];
+        );
+        out center tags;
+        """
+
+        overpass_url = "https://overpass-api.de/api/interpreter"
+
+        request = Request(
+            overpass_url,
+            data=urlencode({"data": query}).encode(),
+            headers={
+                "User-Agent": USER_AGENT,
+                "Content-Type": "application/x-www-form-urlencoded"
+            }
+        )
+
+        with urlopen(request, timeout=40) as response:
+            data = json.loads(response.read().decode())
+
+        # Step 3: Format tourist places
+        recommendations = []
+        seen_names = set()
+
+        for element in data.get("elements", []):
+
+            tags = element.get("tags", {})
+            name = tags.get("name")
+
+            if not name or name.lower() in seen_names:
+                continue
+
+            seen_names.add(name.lower())
+
+            recommendations.append({
+                "name": name,
+                "category": get_category(tags),
+                "description": tags.get(
+                    "description",
+                    "Tourist attraction listed on OpenStreetMap."
+                )
+            })
+
+            if len(recommendations) >= 20:
+                break
+
+        result = {
+            "status": "success" if recommendations else "empty",
+            "recommendations": recommendations,
+            "source": "OpenStreetMap"
+        }
+
+        save_cached_places(destination, result)
+
+        return result
+
+    except Exception as error:
+
+        print("External data error:", error)
+
+        return {
+            "status": "error",
+            "recommendations": []
+        }
