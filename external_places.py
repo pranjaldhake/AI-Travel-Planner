@@ -70,6 +70,7 @@ def get_category(tags):
     return "Attraction"
 
 
+
 def find_external_places(destination):
 
     destination = destination.strip()
@@ -77,7 +78,6 @@ def find_external_places(destination):
     if not destination:
         return {"status": "error", "recommendations": []}
 
-    # Check local cache first
     cached = get_cached_places(destination)
 
     if cached is not None:
@@ -117,42 +117,56 @@ def find_external_places(destination):
         query = f"""
         [out:json][timeout:15];
         (
-          node(around:5000,{latitude},{longitude})
+          nwr(around:5000,{latitude},{longitude})
             ["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];
 
-          way(around:5000,{latitude},{longitude})
-            ["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];
-
-          node(around:5000,{latitude},{longitude})
+          nwr(around:5000,{latitude},{longitude})
             ["natural"~"waterfall|beach"];
 
-          way(around:5000,{latitude},{longitude})
-            ["natural"~"waterfall|beach"];
-
-          node(around:5000,{latitude},{longitude})
-            ["historic"];
-
-          way(around:5000,{latitude},{longitude})
+          nwr(around:5000,{latitude},{longitude})
             ["historic"];
         );
         out center tags;
         """
 
-        overpass_url = "https://overpass-api.de/api/interpreter"
+        # Step 3: Try multiple Overpass servers
+        overpass_servers = [
+            "https://ovp.dresel.systems/api-as/interpreter",
+            "https://overpass.private.coffee/api/interpreter",
+            "https://overpass-api.de/api/interpreter"
+        ]
 
-        request = Request(
-            overpass_url,
-            data=urlencode({"data": query}).encode(),
-            headers={
-                "User-Agent": USER_AGENT,
-                "Content-Type": "application/x-www-form-urlencoded"
-            }
-        )
+        data = None
+        last_error = None
 
-        with urlopen(request, timeout=40) as response:
-            data = json.loads(response.read().decode())
+        for server in overpass_servers:
 
-        # Step 3: Format tourist places
+            try:
+                print("Trying server:", server)
+
+                request = Request(
+                    server,
+                    data=urlencode({"data": query}).encode(),
+                    headers={
+                        "User-Agent": USER_AGENT,
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                )
+
+                with urlopen(request, timeout=40) as response:
+                    data = json.loads(response.read().decode())
+
+                print("Server connected successfully!")
+                break
+
+            except Exception as error:
+                print("Server failed:", error)
+                last_error = error
+
+        if data is None:
+            raise last_error or Exception("All Overpass servers failed.")
+
+        # Step 4: Format tourist places
         recommendations = []
         seen_names = set()
 

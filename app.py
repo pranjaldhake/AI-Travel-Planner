@@ -26,6 +26,7 @@ def generate():
 
     # Generate personalized recommendations
     result = get_recommendations(destination, travel_style)
+    print("RECOMMENDATION RESULT:", result)
 
     return render_template(
         "result.html",
