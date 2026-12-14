@@ -28,29 +28,27 @@ def get_recommendations(destination, travel_style):
         places = external_result["recommendations"]
         source = external_result.get("source", "External Data")
 
-    # Step 3: Calculate recommendation scores
+    # Step 3: Filter places by selected travel style
     results = []
 
     for place in places:
 
-        score = 0
-
-        if place["category"].lower() == travel_style:
-            score += 10
+        if place["category"].strip().lower() != travel_style:
+            continue
 
         results.append({
             "name": place["name"],
             "category": place["category"],
             "description": place["description"],
-            "score": score
+            "score": 10
         })
 
-    # Step 4: Sort by matching score
+    # Step 4: Sort recommendations
     results.sort(key=lambda x: x["score"], reverse=True)
 
     return {
-        "status": "success",
-        "message": "Personalized recommendations generated successfully.",
+        "status": "success" if results else "empty",
+        "message": "Personalized recommendations generated successfully." if results else "No places found for this travel style.",
         "source": source,
         "recommendations": results
     }
