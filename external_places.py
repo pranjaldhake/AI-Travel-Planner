@@ -12,9 +12,11 @@ USER_AGENT = (
 )
 
 
+
 def get_cached_places(destination):
 
     with sqlite3.connect(CACHE_DB) as conn:
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS place_cache (
                 destination TEXT PRIMARY KEY,
@@ -28,9 +30,18 @@ def get_cached_places(destination):
         ).fetchone()
 
     if row:
-        return json.loads(row[0])
+        cached_data = json.loads(row[0])
 
+        # Reuse only successful results containing places
+        if (
+            cached_data.get("status") == "success"
+            and cached_data.get("recommendations")
+        ):
+            return cached_data
+
+    # Retry API when cache is empty or unsuccessful
     return None
+
 
 
 def save_cached_places(destination, data):
@@ -112,22 +123,20 @@ def find_external_places(destination):
 
         latitude = float(locations[0]["lat"])
         longitude = float(locations[0]["lon"])
+        print("GEOCODED LOCATION:", locations[0].get("display_name"))
 
         # Step 2: Search nearby tourist places
         query = f"""
-        [out:json][timeout:15];
-        (
-          nwr(around:5000,{latitude},{longitude})
-            ["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];
+            [out:json][timeout:25];
+            (
+            nwr(around:25000,{latitude},{longitude})["tourism"];
 
-          nwr(around:5000,{latitude},{longitude})
-            ["natural"~"waterfall|beach"];
+            nwr(around:25000,{latitude},{longitude})["natural"];
 
-          nwr(around:5000,{latitude},{longitude})
-            ["historic"];
-        );
-        out center tags;
-        """
+            nwr(around:25000,{latitude},{longitude})["historic"];
+            );
+            out center tags;
+            """
 
         # Step 3: Try multiple Overpass servers
         overpass_servers = [
@@ -168,6 +177,7 @@ def find_external_places(destination):
 
         # Step 4: Format tourist places
         recommendations = []
+        print("OVERPASS ELEMENTS FOUND:", len(data.get("elements", [])))
         seen_names = set()
 
         for element in data.get("elements", []):
