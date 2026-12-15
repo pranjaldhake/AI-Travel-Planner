@@ -16,6 +16,7 @@ def dashboard():
     return render_template("dashboard.html")
 
 
+
 @app.route("/generate", methods=["POST"])
 def generate():
 
@@ -24,8 +25,13 @@ def generate():
     days = request.form.get("days", "")
     travel_style = request.form.get("travelStyle", "")
 
+    # Get selected travel preferences
+    preferences = request.form.getlist("preferences")
+
+    print("SELECTED PREFERENCES:", preferences)
+
     # Generate personalized recommendations
-    result = get_recommendations(destination, travel_style)
+    result = get_recommendations(destination, travel_style,preferences)
     print("RECOMMENDATION RESULT:", result)
 
     return render_template(
@@ -34,6 +40,7 @@ def generate():
         budget=budget,
         days=days,
         travel_style=travel_style,
+        preferences=preferences,
         result=result
     )
 

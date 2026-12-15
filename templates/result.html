@@ -177,6 +177,57 @@
                 grid-template-columns: 1fr;
             }
         }
+
+
+        /* Recommendation Ranking */
+
+        .rank-badge {
+            display: inline-block;
+            background: #e8efe3;
+            color: #355c46;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .match-score {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e8e8df;
+            color: #355c46;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .matched-preferences {
+            margin-top: 9px;
+            font-size: 13px;
+            color: #78916d;
+        }
+
+        .selected-preferences {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            margin-bottom: 35px;
+        }
+
+        .selected-preferences h3 {
+            margin-bottom: 12px;
+        }
+
+        .preference-tag {
+            display: inline-block;
+            background: #edf2e9;
+            color: #526d4d;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 4px;
+        }
+
     </style>
 </head>
 
@@ -216,6 +267,18 @@
 
     </section>
 
+        {% if preferences %}
+        <section class="selected-preferences">
+            <h3>Your Selected Preferences</h3>
+
+            {% for preference in preferences %}
+                <span class="preference-tag">
+                    {{ preference }}
+                </span>
+            {% endfor %}
+        </section>
+        {% endif %}
+
     <section>
 
         <div class="section-title">
@@ -233,17 +296,40 @@
 
                 {% for place in result.recommendations %}
 
-                    <div class="place-card">
+                    
+        <div class="place-card">
 
-                        <span class="category">
-                            {{ place.category }}
-                        </span>
+            <span class="rank-badge">
+                #{{ loop.index }} Recommended
+            </span>
 
-                        <h3>{{ place.name }}</h3>
+            <br>
 
-                        <p>{{ place.description }}</p>
+            <span class="category">
+                {{ place.category }}
+            </span>
 
-                    </div>
+            <h3>{{ place.name }}</h3>
+
+            <p>{{ place.description }}</p>
+
+            <div class="match-score">
+                Match Score: {{ place.score }} Points
+            </div>
+
+            {% if place.matched_preferences %}
+            <div class="matched-preferences">
+                Matched:
+                {{ place.matched_preferences | join(', ') }}
+            </div>
+            {% else %}
+            <div class="matched-preferences">
+                No direct preference match
+            </div>
+            {% endif %}
+
+        </div>
+
 
                 {% endfor %}
 
