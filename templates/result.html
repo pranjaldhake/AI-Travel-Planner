@@ -228,6 +228,66 @@
             margin: 4px;
         }
 
+        /* AI Suggested Places */
+        .ai-suggestions {
+            margin-top: 45px;
+        }
+
+        .ai-suggestions h2 {
+            color: #263b30;
+            margin-bottom: 10px;
+        }
+
+        .ai-suggestions .section-description {
+            color: #78916d;
+            margin-bottom: 22px;
+        }
+
+        .ai-suggestion-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 15px;
+            border: 1px solid #e8e8df;
+            transition: 0.25s ease;
+        }
+
+        .ai-suggestion-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(38, 59, 48, 0.08);
+        }
+
+        .ai-suggestion-card h3 {
+            margin: 12px 0;
+            color: #263b30;
+        }
+
+        .ai-suggestion-card p {
+            color: #78916d;
+            font-size: 14px;
+        }
+
+        .ai-label {
+            display: inline-block;
+            background: #edf2e9;
+            color: #526d4d;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ai-suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .ai-suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
     </style>
 </head>
 
@@ -348,6 +408,51 @@
         {% endif %}
 
     </section>
+
+    <!-- AI Suggested Places -->
+        <section class="ai-suggestions">
+
+            <h2>✨ AI Suggested Places</h2>
+
+            <p class="section-description">
+                Discover more interesting places beyond your selected preferences.
+            </p>
+
+            {% if result.ai_suggestions %}
+
+            <div class="ai-suggestion-grid">
+
+                {% for place in result.ai_suggestions %}
+
+                <div class="ai-suggestion-card">
+
+                    <span class="ai-label">
+                        AI DISCOVERY
+                    </span>
+
+                    <h3>{{ place.name }}</h3>
+
+                    <span class="category">
+                        {{ place.category }}
+                    </span>
+
+                    <p>{{ place.description }}</p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <p class="empty">
+                No additional places found for this destination.
+            </p>
+
+            {% endif %}
+
+        </section>
 
     <div class="buttons">
         <a href="/#planner" class="btn primary">Plan Another Trip →</a>

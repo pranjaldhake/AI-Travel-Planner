@@ -33,6 +33,7 @@ def generate():
     # Generate personalized recommendations
     result = get_recommendations(destination, travel_style,preferences)
     print("RECOMMENDATION RESULT:", result)
+    print("AI SUGGESTIONS RECEIVED:", result.get("ai_suggestions"))
 
     return render_template(
         "result.html",
