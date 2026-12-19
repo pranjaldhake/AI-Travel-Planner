@@ -113,9 +113,15 @@ def get_recommendations(destination, travel_style, preferences=None):
         # Step 4: Calculate preference matching score
         score = 0
 
-        place_text = (
-            place["name"] + " " + place["description"]
-        ).lower()
+        place_text = " ".join([
+            place.get("name", ""),
+            place.get("description", ""),
+            place.get("category", ""),
+            " ".join(
+                str(value)
+                for value in place.get("tags", {}).values()
+            )
+        ]).lower()
 
         matched_preferences = []
 

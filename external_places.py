@@ -196,7 +196,8 @@ def find_external_places(destination):
                 "description": tags.get(
                     "description",
                     "Tourist attraction listed on OpenStreetMap."
-                )
+                ),
+                "tags": tags
             })
 
             if len(recommendations) >= 20:
