@@ -324,6 +324,38 @@
                 grid-template-columns: 1fr;
             }
         }
+        .itinerary-section {
+            margin-top: 35px;
+        }
+
+        .itinerary-section > p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .itinerary-card {
+            background: #f8f7ef;
+            border: 1px solid #d8dfc8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .itinerary-card h3 {
+            color: #355c3a;
+            margin-bottom: 12px;
+        }
+
+        .itinerary-activity {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .itinerary-activity h4 {
+            color: #355c3a;
+            margin-bottom: 8px;
+        }
     </style>
 </head>
 
@@ -554,6 +586,84 @@
             </div>
 
         {% endif %}
+
+    </section>
+
+    <!-- Dynamic Trip Itinerary -->
+    <section class="itinerary-section">
+
+        <h2>🗓️ Your Trip Itinerary</h2>
+        <p>Here is your day-wise travel plan.</p>
+
+        {% for day_plan in itinerary %}
+
+        <div class="itinerary-card">
+
+            <h3>Day {{ day_plan.day }}</h3>
+
+            {% if day_plan.activities %}
+
+                {% for activity in day_plan.activities %}
+
+                <div class="itinerary-activity">
+                    <h4>{{ activity.name }}</h4>
+                    <p><strong>Category:</strong> {{ activity.category }}</p>
+                    <p>{{ activity.description }}</p>
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No activities available for this day.</p>
+
+            {% endif %}
+
+        </div>
+                <form action="/replace-activity" method="POST">
+
+            <input type="hidden" name="day_number"
+                   value="{{ day_plan.day }}">
+
+            <input type="hidden" name="destination"
+                   value="{{ destination }}">
+
+            <input type="hidden" name="budget"
+                   value="{{ budget }}">
+
+            <input type="hidden" name="days"
+                   value="{{ days }}">
+
+            <input type="hidden" name="travellers"
+                   value="{{ travellers }}">
+
+            <input type="hidden" name="travel_style"
+                   value="{{ travel_style }}">
+
+            {% for preference in preferences %}
+                <input type="hidden" name="preferences"
+                       value="{{ preference }}">
+            {% endfor %}
+
+            <label>Choose an alternative place:</label>
+
+            <select name="new_place" required>
+
+                {% for place in result.recommendations + result.ai_suggestions %}
+
+                    <option value="{{ place.name }}">
+                        {{ place.name }} - {{ place.category }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Replace Activity</button>
+
+        </form>
+
+        {% endfor %}
 
     </section>
 
