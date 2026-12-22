@@ -356,6 +356,61 @@
             color: #355c3a;
             margin-bottom: 8px;
         }
+
+        /* AI Smart Packing Assistant */
+
+        .packing-section {
+            margin-top: 35px;
+        }
+
+        .packing-section > p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .packing-card {
+            background: #f8f7ef;
+            border: 1px solid #d8dfc8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .packing-card h3 {
+            color: #355c3a;
+            margin-bottom: 15px;
+        }
+
+        .packing-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .packing-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .packing-item input {
+            accent-color: #355c3a;
+        }
+
+        .packing-item input:checked + span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        @media (max-width: 650px) {
+            .packing-items {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -712,6 +767,39 @@
         {% endif %}
 
     </section>
+
+    <!-- AI Smart Packing Assistant -->
+    <section class="packing-section">
+
+        <h2>🎒 AI Smart Packing Assistant</h2>
+
+        <p>Your personalized packing checklist for {{ destination }}.</p>
+
+        {% for category, items in packing_list.items() %}
+
+        <div class="packing-card">
+
+            <h3>{{ category }}</h3>
+
+            <div class="packing-items">
+
+                {% for item in items %}
+
+                <label class="packing-item">
+                    <input type="checkbox">
+                    <span>{{ item }}</span>
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
 
     <div class="buttons">
         <a href="/#planner" class="btn primary">Plan Another Trip →</a>

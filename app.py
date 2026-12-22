@@ -4,6 +4,7 @@ from flask import Flask, render_template, request
 from recommendations import get_recommendations
 from budget_recovery import calculate_trip_budget, get_budget_recovery_suggestions
 from itinerary import generate_itinerary, replace_activity
+from packing_assistant import generate_packing_list
 
 app = Flask(__name__)
 
@@ -59,6 +60,16 @@ def generate():
 
     print("GENERATED ITINERARY:", itinerary)
 
+        # Generate smart packing suggestions
+    packing_list = generate_packing_list(
+        destination,
+        days,
+        travel_style,
+        preferences
+    )
+
+    print("GENERATED PACKING LIST:", packing_list)
+
     return render_template(
         "result.html",
                 destination=destination,
@@ -70,7 +81,8 @@ def generate():
                 result=result,
                 budget_result=budget_result,
                 recovery_suggestions=recovery_suggestions,
-                itinerary=itinerary
+                itinerary=itinerary,
+                packing_list= packing_list
     )
 
 @app.route("/replace-activity", methods=["POST"])
@@ -138,7 +150,8 @@ def replace_itinerary_activity():
         result=result,
         budget_result=budget_result,
         recovery_suggestions=recovery_suggestions,
-        itinerary=itinerary
+        itinerary=itinerary,
+        packing_list=packing_list
     )
 
 if __name__ == "__main__":
